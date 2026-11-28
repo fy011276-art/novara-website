@@ -3,34 +3,44 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="author" content="NOVARA Institute of Technology">
-<meta name="application-name" content="NOVARA">
-<meta property="og:locale" content="en_KE">
-<meta name="twitter:site" content="@NOVARA">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-
-<title>NOVARA Institute of Technology | Online Digital Skills Courses</title>
-<meta name="description" content="NOVARA Institute of Technology is an independent online learning academy offering introductory courses in IT, cybersecurity, web development, digital marketing and AI literacy.">
+<title>NOVARA Institute of Technology | IT &amp; Cybersecurity Courses</title>
+<meta name="description" content="NOVARA is an independent online learning academy offering beginner courses in IT, computer applications, cybersecurity, networking and ethical hacking.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://novara-website-nu.vercel.app/">
 <meta name="theme-color" content="#142440">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="NOVARA Institute of Technology">
-<meta property="og:title" content="NOVARA Institute of Technology | Online Digital Skills Courses">
-<meta property="og:description" content="Explore beginner-friendly online learning in IT, cybersecurity, web development, digital marketing and AI literacy with NOVARA.">
+<meta property="og:site_name" content="NOVARA">
+<meta property="og:title" content="NOVARA Institute of Technology | IT &amp; Cybersecurity Courses">
+<meta property="og:description" content="Explore beginner-friendly NOVARA courses in IT fundamentals, computer applications, cybersecurity, networking and ethical hacking.">
 <meta property="og:url" content="https://novara-website-nu.vercel.app/">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="NOVARA Institute of Technology">
-<meta name="twitter:description" content="Independent online learning in technology and digital skills.">
+<meta name="twitter:description" content="Independent online learning in IT, computer applications, cybersecurity, networking and ethical hacking.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "Organization",
-  "name": "NOVARA Institute of Technology",
-  "url": "https://novara-website-nu.vercel.app/",
-  "description": "An independent online learning academy offering introductory digital skills and technology courses.",
-  "email": "fy011276@gmail.com",
-  "telephone": "+254112764746"
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://novara-website-nu.vercel.app/#organization",
+      "name": "NOVARA Institute of Technology",
+      "alternateName": "NOVARA",
+      "url": "https://novara-website-nu.vercel.app/",
+      "description": "An independent online learning academy offering beginner courses in IT, computer applications, cybersecurity, networking and ethical hacking.",
+      "email": "fy011276@gmail.com",
+      "telephone": "+254112764746"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://novara-website-nu.vercel.app/#website",
+      "url": "https://novara-website-nu.vercel.app/",
+      "name": "NOVARA",
+      "alternateName": "NOVARA Institute of Technology",
+      "publisher": {
+        "@id": "https://novara-website-nu.vercel.app/#organization"
+      }
+    }
+  ]
 }
 </script>
 <style>
@@ -406,8 +416,18 @@ async function saveExamResult(requestId){
 async function loadAdminStudents(){
  const box=$("adminStudentList");box.textContent="Loading student records…";
  try{await requireAdmin();const {data,error}=await db.from("novara_students").select("user_id,student_id,full_name,email,course,status,course_started_at").order("created_at",{ascending:false});if(error)throw error;
- box.innerHTML=(data||[]).map(s=>`<div class="student"><b>${esc(s.full_name)}</b><br>Student ID: ${esc(s.student_id)}<br>Email: ${esc(s.email)}<br>Course: ${esc(s.course)}<br>Status: ${esc(s.status)}<br><button class="danger" onclick="deleteStudent('${esc(s.user_id)}','${esc(s.student_id||"")}')">DELETE STUDENT</button></div>`).join("")||"No student records found.";
+ box.innerHTML=(data||[]).map(s=>`<div class="student"><b>${esc(s.full_name)}</b><br>Student ID: ${esc(s.student_id)}<br>Email: ${esc(s.email)}<br>Course: ${esc(s.course)}<br>Status: ${esc(s.status)}<br><button onclick="markStudentCompleted('${esc(s.user_id)}','${esc(s.student_id||"")}')">MARK COMPLETED</button><button class="danger" onclick="deleteStudent('${esc(s.user_id)}','${esc(s.student_id||"")}')">DELETE STUDENT</button></div>`).join("")||"No student records found.";
  }catch(err){box.textContent=err.message||"Could not load students."}
+}
+async function markStudentCompleted(userId,studentId){
+ try{
+  await requireAdmin();
+  const {error}=await db.from("novara_students").update({status:"Completed"}).eq("user_id",userId);
+  if(error)throw error;
+  await loadAdminStudents();
+  await loadDashboard();
+  alert("Student "+studentId+" marked as Completed.");
+ }catch(err){alert("Could not mark student as completed: "+(err.message||"Unknown error"));}
 }
 async function deleteStudent(userId,studentId){
  if(!confirm("Permanently delete student "+studentId+" and their NOVARA account, exam records and certificate? This cannot be undone."))return;
